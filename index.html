@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Eliptik">
+<meta name="theme-color" content="#0a0f0d">
+<title>Eliptik Bisiklet Programı</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f0d;--surface:#111a15;--surface2:#162019;--accent:#3fffa2;--accent3:#ffd166;--text:#e8f5ee;--muted:#5a7a65;--border:#1e3026;--rest-color:#4db8ff;--warm-color:#ffd166;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;min-height:100dvh;padding:2rem 1rem 4rem;padding-top:max(2rem,env(safe-area-inset-top));padding-bottom:max(4rem,env(safe-area-inset-bottom));overflow-x:hidden;}
+body::before{content:'';position:fixed;top:-40%;left:-20%;width:70%;height:70%;background:radial-gradient(ellipse,rgba(63,255,162,0.04)0%,transparent 70%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;}
+h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.8rem,5vw,3rem);letter-spacing:-0.03em;color:var(--accent);line-height:1;}
+.subtitle{font-size:.75rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-top:.4rem;}
+.header{max-width:680px;margin:0 auto 2rem;}
+.nav{max-width:680px;margin:0 auto 1.2rem;display:flex;gap:.4rem;overflow-x:auto;padding-bottom:2px;}
+.nav-btn{font-family:'Syne',sans-serif;font-size:.72rem;font-weight:600;padding:.45rem .9rem;border-radius:8px;border:1px solid var(--border);cursor:pointer;background:var(--surface);color:var(--muted);transition:all .15s;white-space:nowrap;flex-shrink:0;}
+.nav-btn.active{background:var(--surface2);border-color:var(--accent);color:var(--accent);}
+.section{display:none;}.section.visible{display:block;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;max-width:680px;margin:0 auto 1.2rem;}
+.card-title{font-family:'Syne',sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem;}
+.count-row{display:flex;align-items:center;gap:1rem;}
+.count-label{font-size:.85rem;color:var(--text);flex:1;}
+.stepper{display:flex;align-items:center;gap:.5rem;}
+.step-btn{background:var(--surface2);border:1px solid var(--border);color:var(--accent);width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:1.2rem;font-family:'Syne',sans-serif;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.step-btn:hover{background:var(--accent);color:var(--bg);}
+.step-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1.4rem;color:var(--accent);min-width:2.5rem;text-align:center;}
+.intervals-wrap{display:flex;flex-direction:column;gap:.8rem;}
+.interval-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.2rem;display:grid;grid-template-columns:auto 1fr 1fr;gap:.8rem 1.2rem;align-items:center;transition:border-color .2s;}
+.interval-num{font-family:'Syne',sans-serif;font-weight:800;font-size:1.5rem;color:var(--accent);opacity:.5;min-width:2rem;}
+.field-group{display:flex;flex-direction:column;gap:.3rem;}
+.field-label{font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+.slider-wrap{display:flex;align-items:center;gap:.6rem;}
+.slider-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:var(--accent3);min-width:1.5rem;}
+input[type="range"]{-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;background:var(--border);outline:none;flex:1;cursor:pointer;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent3);cursor:pointer;box-shadow:0 0 0 3px rgba(255,209,102,.2);}
+.unit{font-size:.7rem;color:var(--muted);margin-left:2px;}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.3rem;}
+.stat-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);}
+.stat-val{font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;color:var(--accent);}
+.hills-preview{display:flex;align-items:flex-end;gap:3px;height:40px;margin-top:.6rem;}
+.hill-bar{border-radius:3px 3px 0 0;flex:1;background:var(--accent);opacity:.5;transition:height .3s,opacity .2s;}
+.hill-bar.active{opacity:1;}
+.save-row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;}
+.name-input{flex:1;min-width:160px;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:.6rem .9rem;font-family:'DM Mono',monospace;font-size:.85rem;outline:none;transition:border-color .15s;}
+.name-input:focus{border-color:var(--accent);}
+.name-input::placeholder{color:var(--muted);}
+.saved-list{display:flex;flex-direction:column;gap:.6rem;}
+.saved-item{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.8rem;transition:border-color .2s;}
+.saved-item-info{flex:1;}
+.saved-item-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;color:var(--text);}
+.saved-item-meta{font-size:.65rem;color:var(--muted);margin-top:.15rem;}
+.icon-btn{background:none;border:1px solid var(--border);border-radius:8px;color:var(--muted);cursor:pointer;padding:.35rem .6rem;font-size:.8rem;transition:all .15s;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.icon-btn.danger:hover{border-color:#ff4444;color:#ff4444;}
+.icon-btn.play-btn{background:var(--accent);border-color:var(--accent);color:var(--bg);font-family:'Syne',sans-serif;font-weight:700;}
+.empty-state{text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;line-height:1.8;}
+.program-wrap{display:flex;flex-direction:column;gap:0;max-width:680px;margin:0 auto 1.2rem;}
+.prog-block{display:flex;align-items:stretch;}
+.timeline-col{display:flex;flex-direction:column;align-items:center;width:40px;flex-shrink:0;}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid;flex-shrink:0;margin-top:1.4rem;}
+.tl-line{width:2px;flex:1;min-height:8px;}
+.prog-content{flex:1;padding:.8rem 0 .8rem .5rem;}
+.prog-card{border-radius:12px;padding:.9rem 1.1rem;border:1px solid;}
+.prog-type{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.2rem;}
+.prog-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;}
+.prog-meta{font-size:.75rem;margin-top:.3rem;display:flex;gap:1rem;flex-wrap:wrap;}
+.prog-meta span{color:var(--muted);}.prog-meta strong{font-weight:500;}
+.block-warm{background:rgba(255,209,102,.06);border-color:rgba(255,209,102,.3);}
+.block-warm .prog-type{color:var(--warm-color);}.block-warm .prog-name{color:var(--warm-color);}
+.block-interval{background:rgba(63,255,162,.05);border-color:rgba(63,255,162,.25);}
+.block-interval .prog-type{color:var(--accent);}
+.block-rest{background:rgba(77,184,255,.05);border-color:rgba(77,184,255,.2);}
+.block-rest .prog-type{color:var(--rest-color);}.block-rest .prog-name{color:var(--rest-color);}
+.dot-warm{border-color:var(--warm-color);background:rgba(255,209,102,.2);}
+.dot-interval{border-color:var(--accent);background:rgba(63,255,162,.2);}
+.dot-rest{border-color:var(--rest-color);background:rgba(77,184,255,.2);}
+.line-warm{background:linear-gradient(to bottom,rgba(255,209,102,.3),rgba(63,255,162,.15));}
+.line-interval{background:linear-gradient(to bottom,rgba(63,255,162,.3),rgba(77,184,255,.15));}
+.line-rest{background:linear-gradient(to bottom,rgba(77,184,255,.3),rgba(63,255,162,.15));}
+.btn-row{max-width:680px;margin:0 auto 1.2rem;display:flex;gap:.8rem;flex-wrap:wrap;}
+.btn{font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:.08em;padding:.8rem 1.6rem;border-radius:10px;border:none;cursor:pointer;text-transform:uppercase;transition:all .15s;}
+.btn-primary{background:var(--accent);color:var(--bg);}
+.btn-primary:hover{background:#5fffb5;transform:translateY(-1px);}
+.btn-secondary{background:transparent;color:var(--accent);border:1px solid var(--accent);}
+.btn-secondary:hover{background:rgba(63,255,162,.08);}
+.btn-danger{background:transparent;color:#ff6b6b;border:1px solid #ff6b6b;}
+.timer-header{max-width:680px;margin:0 auto 1rem;}
+.timer-prog-name{font-family:'Syne',sans-serif;font-weight:800;font-size:1.2rem;color:var(--accent);}
+.progress-dots{max-width:680px;margin:0 auto 1rem;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.pdot{width:10px;height:10px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border);transition:all .3s;}
+.pdot.done{background:var(--accent);border-color:var(--accent);}
+.pdot.current{background:transparent;border-color:var(--accent);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 4px var(--accent);}50%{box-shadow:0 0 12px var(--accent);}}
+.countdown-area{max-width:680px;margin:0 auto 1.2rem;display:flex;justify-content:center;}
+.ring-wrap{position:relative;width:min(270px,72vw);height:min(270px,72vw);}
+.ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:var(--surface2);stroke-width:10;}
+.ring-progress{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke .4s;}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.ring-time{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2.4rem,9vw,3.5rem);color:var(--text);letter-spacing:-.02em;line-height:1;}
+.ring-label{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;}
+.ring-blockname{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;margin-top:.2rem;text-align:center;padding:0 .5rem;}
+.block-info-bar{max-width:680px;margin:0 auto .8rem;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1rem 1.3rem;display:flex;align-items:center;gap:1rem;}
+.bib-icon{font-size:1.8rem;}
+.bib-text{flex:1;}
+.bib-type{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);}
+.bib-name{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;}
+.bib-hill{font-size:.72rem;color:var(--muted);margin-top:.2rem;}
+.bib-progress{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:var(--muted);}
+.next-bar{max-width:680px;margin:0 auto .8rem;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.7rem 1.2rem;display:flex;align-items:center;gap:.8rem;}
+.next-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);white-space:nowrap;}
+.next-name{font-family:'Syne',sans-serif;font-weight:600;font-size:.85rem;}
+.timer-controls{max-width:680px;margin:0 auto;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;}
+.ctrl-btn{font-family:'Syne',sans-serif;font-weight:700;padding:.9rem 2rem;border-radius:12px;border:none;cursor:pointer;font-size:.9rem;text-transform:uppercase;transition:all .15s;}
+.ctrl-play{background:var(--accent);color:var(--bg);}
+.ctrl-pause{background:var(--surface2);color:var(--text);border:1px solid var(--border);}
+.ctrl-stop{background:transparent;color:#ff6b6b;border:1px solid #ff4444;}
+.done-screen{max-width:680px;margin:0 auto;text-align:center;padding:3rem 1rem;}
+.done-title{font-family:'Syne',sans-serif;font-weight:800;font-size:2.5rem;color:var(--accent);}
+.done-sub{color:var(--muted);margin-top:.5rem;font-size:.85rem;line-height:1.7;}
+.confetti{font-size:3rem;margin-bottom:1rem;}
+.go-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:.5rem;}
+.go-num{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(5rem,25vw,10rem);color:var(--accent);animation:popIn .4s ease;}
+.go-label{font-size:1rem;color:var(--muted);letter-spacing:.2em;text-transform:uppercase;}
+@keyframes popIn{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface2);border:1px solid var(--accent);border-radius:10px;padding:.7rem 1.4rem;font-size:.8rem;color:var(--accent);transition:transform .3s;z-index:100;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:200;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2rem;max-width:340px;width:90%;}
+.modal h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:1rem;color:var(--text);}
+.modal p{font-size:.85rem;color:var(--muted);margin-bottom:1.5rem;}
+.modal-btns{display:flex;gap:.7rem;justify-content:flex-end;}
+@media(max-width:500px){.interval-item{grid-template-columns:auto 1fr;}.summary-grid{grid-template-columns:1fr 1fr;}.summary-grid .stat-box:last-child{grid-column:span 2;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header">
+  <h1>ELİPTİK<br>PROGRAM</h1>
+  <p class="subtitle">Kişisel antrenman planlayıcı</p>
+</div>
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('setup')">⚙ Ayarlar</button>
+  <button class="nav-btn" onclick="showTab('saved')">💾 Kayıtlı <span id="saved-badge"></span></button>
+  <button class="nav-btn" onclick="showTab('preview')">📋 Önizleme</button>
+</div>
+<div class="section visible" id="sec-setup">
+  <div class="card">
+    <div class="card-title">Interval Sayısı</div>
+    <div class="count-row">
+      <div class="count-label">Kaç interval turu yapacaksın?</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="changeCount(-1)">−</button>
+        <div class="step-val" id="count-val">3</div>
+        <button class="step-btn" onclick="changeCount(1)">+</button>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Interval Detayları</div>
+    <div class="intervals-wrap" id="intervals-wrap"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Özet</div>
+    <div class="summary-grid">
+      <div class="stat-box"><div class="stat-label">Toplam Süre</div><div class="stat-val" id="total-time">—</div></div>
+      <div class="stat-box"><div class="stat-label">Aktif Süre</div><div class="stat-val" id="active-time">—</div></div>
+      <div class="stat-box"><div class="stat-label">Toplam Tur</div><div class="stat-val" id="total-rounds">—</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Kaydet</div>
+    <div class="save-row">
+      <input type="text" class="name-input" id="prog-name-input" placeholder="Program adı yazın..." maxlength="40">
+      <button class="btn btn-primary" onclick="saveProgram()">💾 Kaydet</button>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="previewCurrent()">Önizle →</button>
+    <button class="btn btn-primary" onclick="startFromSetup()">▶ Hemen Başlat</button>
+  </div>
+</div>
+<div class="section" id="sec-saved">
+  <div class="card">
+    <div class="card-title">Kayıtlı Programlar</div>
+    <div class="saved-list" id="saved-list"></div>
+  </div>
+</div>
+<div class="section" id="sec-preview">
+  <div class="program-wrap" id="program-wrap"></div>
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="showTab('setup')">← Düzenle</button>
+    <button class="btn btn-primary" onclick="startTimer()">▶ Başlat</button>
+  </div>
+</div>
+<div class="section" id="sec-timer">
+  <div class="timer-header">
+    <div class="timer-prog-name" id="timer-prog-name">—</div>
+    <div class="subtitle" id="timer-total-label"></div>
+  </div>
+  <div class="progress-dots" id="progress-dots"></div>
+  <div class="countdown-area">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-progress" id="ring-path" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0" stroke="var(--accent)"/>
+      </svg>
+      <div class="ring-center">
+        <div class="ring-time" id="ring-time">05:00</div>
+        <div class="ring-label" id="ring-sublabel">ISINMA</div>
+        <div class="ring-blockname" id="ring-blockname">Başlıyor...</div>
+      </div>
+    </div>
+  </div>
+  <div class="block-info-bar">
+    <div class="bib-icon" id="bib-icon">🔥</div>
+    <div class="bib-text">
+      <div class="bib-type" id="bib-type">ISINMA</div>
+      <div class="bib-name" id="bib-name">Düşük Tempo Isınma</div>
+      <div class="bib-hill" id="bib-hill">Yokuş: 1</div>
+    </div>
+    <div class="bib-progress" id="bib-progress">1/—</div>
+  </div>
+  <div class="next-bar" id="next-bar">
+    <div class="next-label">Sıradaki →</div>
+    <div class="next-name" id="next-name">—</div>
+  </div>
+  <div class="timer-controls">
+    <button class="ctrl-btn ctrl-pause" id="pause-btn" onclick="togglePause()">⏸ Duraklat</button>
+    <button class="ctrl-btn ctrl-stop" onclick="confirmStop()">■ Durdur</button>
+  </div>
+</div>
+<div class="section" id="sec-done">
+  <div class="done-screen">
+    <div class="confetti">🎉</div>
+    <div class="done-title">Harika iş!</div>
+    <div class="done-sub" id="done-sub">Antrenmanı tamamladın!</div>
+    <div style="margin-top:2rem;display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showTab('saved')">Programlara Dön</button>
+      <button class="btn btn-secondary" onclick="restartTimer()">Tekrarla</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3 id="modal-title">Emin misin?</h3>
+    <p id="modal-msg"></p>
+    <div class="modal-btns">
+      <button class="btn btn-secondary" onclick="closeModal()">İptal</button>
+      <button class="btn btn-danger" id="modal-confirm-btn">Evet</button>
+    </div>
+  </div>
+</div>
+<div class="go-overlay" id="go-overlay" style="display:none;">
+  <div class="go-num" id="go-num">3</div>
+  <div class="go-label">Hazırlan!</div>
+</div>
+<script>
+const CIRCUMFERENCE=2*Math.PI*52;
+let intervalCount=3,intervals={},savedPrograms=[],activeProgram=null,blocks=[];
+let timerIv=null,currentBlock=0,secsLeft=0,isPaused=false;
+function loadStorage(){try{const d=localStorage.getItem('eliptik_v2');if(d)savedPrograms=JSON.parse(d);}catch(e){}}
+function saveStorage(){try{localStorage.setItem('eliptik_v2',JSON.stringify(savedPrograms));}catch(e){}}
+const ALL_TABS=['setup','saved','preview','timer','done'];
+function showTab(name){ALL_TABS.forEach(t=>document.getElementById('sec-'+t).classList.toggle('visible',t===name));document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.toggle('active',['setup','saved','preview'][i]===name);});}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}
+let modalCb=null;
+function showModal(title,msg,cb){document.getElementById('modal-title').textContent=title;document.getElementById('modal-msg').textContent=msg;document.getElementById('modal').classList.add('open');modalCb=cb;}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+document.getElementById('modal-confirm-btn').onclick=()=>{closeModal();if(modalCb)modalCb();};
+function changeCount(d){intervalCount=Math.max(1,Math.min(10,intervalCount+d));document.getElementById('count-val').textContent=intervalCount;renderIntervals();updateSummary();}
+function renderIntervals(){
+  const wrap=document.getElementById('intervals-wrap');wrap.innerHTML='';
+  for(let i=1;i<=intervalCount;i++){
+    if(!intervals[i])intervals[i]={duration:3,hill:3};
+    const div=document.createElement('div');div.className='interval-item';
+    div.innerHTML=`<div class="interval-num">${String(i).padStart(2,'0')}</div>
+      <div class="field-group"><div class="field-label">Süre (dk)</div>
+        <div style="display:flex;align-items:center;gap:.5rem">
+          <button class="step-btn" style="width:28px;height:28px;font-size:.9rem" onclick="changeDur(${i},-1)">−</button>
+          <span class="step-val" style="font-size:1.1rem" id="dur-${i}">${intervals[i].duration}</span>
+          <button class="step-btn" style="width:28px;height:28px;font-size:.9rem" onclick="changeDur(${i},1)">+</button>
+          <span class="unit">dk</span>
+        </div>
+      </div>
+      <div class="field-group"><div class="field-label">Yokuş (1–5)</div>
+        <div class="slider-wrap">
+          <input type="range" min="1" max="5" step="1" value="${intervals[i].hill}" oninput="changeHill(${i},this.value)">
+          <span class="slider-val" id="hillval-${i}">${intervals[i].hill}</span>
+        </div>
+        <div class="hills-preview" id="hills-${i}">
+          ${[1,2,3,4,5].map(h=>`<div class="hill-bar${h<=intervals[i].hill?' active':''}" style="height:${h*7+3}px"></div>`).join('')}
+        </div>
+      </div>`;
+    wrap.appendChild(div);
+  }
+  updateSummary();
+}
+function changeDur(i,d){intervals[i].duration=Math.max(1,Math.min(60,intervals[i].duration+d));document.getElementById('dur-'+i).textContent=intervals[i].duration;updateSummary();}
+function changeHill(i,v){intervals[i].hill=parseInt(v);document.getElementById('hillval-'+i).textContent=v;document.querySelectorAll(`#hills-${i} .hill-bar`).forEach((b,idx)=>b.classList.toggle('active',idx<parseInt(v)));updateSummary();}
+function updateSummary(){let active=10;for(let i=1;i<=intervalCount;i++)active+=(intervals[i]||{duration:3}).duration;const total=active+(intervalCount-1)*4;document.getElementById('total-time').textContent=total+' dk';document.getElementById('active-time').textContent=active+' dk';document.getElementById('total-rounds').textContent=intervalCount+' tur';}
+function buildBlocks(prog){
+  const list=[];
+  list.push({type:'warm',label:'ISINMA',name:'Düşük Tempo Isınma',duration:5,hill:1,icon:'🔥'});
+  for(let i=1;i<=prog.intervalCount;i++){
+    const d=prog.intervals[i]||{duration:3,hill:3};
+    list.push({type:'interval',label:`INTERVAL ${i}`,name:`Hızlanma Turu ${i}`,duration:d.duration,hill:d.hill,icon:'⚡'});
+    if(i<prog.intervalCount)list.push({type:'rest',label:'DİNLENME',name:'Aktif Toparlanma',duration:4,hill:1,icon:'💧'});
+  }
+  list.push({type:'warm',label:'SOĞUMA',name:'Yavaşlama & Soğuma',duration:5,hill:1,icon:'❄️'});
+  return list;
+}
+function saveProgram(){const name=document.getElementById('prog-name-input').value.trim()||('Program '+(savedPrograms.length+1));const prog={id:Date.now(),name,intervalCount,intervals:JSON.parse(JSON.stringify(intervals)),createdAt:new Date().toLocaleDateString('tr-TR')};savedPrograms.unshift(prog);saveStorage();renderSavedList();updateBadge();toast('✓ "'+name+'" kaydedildi');document.getElementById('prog-name-input').value='';}
+function deleteProgram(id){showModal('Programı Sil','Bu program kalıcı olarak silinecek.',()=>{savedPrograms=savedPrograms.filter(p=>p.id!==id);saveStorage();renderSavedList();updateBadge();toast('Program silindi');});}
+function loadToSetup(id){const p=savedPrograms.find(x=>x.id===id);if(!p)return;intervalCount=p.intervalCount;Object.assign(intervals,JSON.parse(JSON.stringify(p.intervals)));document.getElementById('count-val').textContent=intervalCount;renderIntervals();updateSummary();document.getElementById('prog-name-input').value=p.name;showTab('setup');toast('✓ "'+p.name+'" yüklendi');}
+function renderSavedList(){const el=document.getElementById('saved-list');if(!savedPrograms.length){el.innerHTML='<div class="empty-state">Henüz kayıtlı program yok.<br>Ayarlar sekmesinden bir program oluştur ve kaydet.</div>';return;}el.innerHTML=savedPrograms.map(p=>{let active=10;for(let i=1;i<=p.intervalCount;i++)active+=(p.intervals[i]||{duration:3}).duration;const total=active+(p.intervalCount-1)*4;return`<div class="saved-item"><div class="saved-item-info"><div class="saved-item-name">${p.name}</div><div class="saved-item-meta">${p.intervalCount} interval • ${total} dk • ${p.createdAt}</div></div><button class="icon-btn" onclick="loadToSetup(${p.id})">✏️</button><button class="icon-btn" onclick="previewProgram(${p.id})">📋</button><button class="icon-btn play-btn" onclick="runProgram(${p.id})">▶ Başlat</button><button class="icon-btn danger" onclick="deleteProgram(${p.id})">✕</button></div>`;}).join('');}
+function updateBadge(){const b=document.getElementById('saved-badge');b.textContent=savedPrograms.length?`(${savedPrograms.length})`:''; }
+function buildPreviewBlocks(prog){const wrap=document.getElementById('program-wrap');wrap.innerHTML='';const blks=buildBlocks(prog);let cum=0;blks.forEach((b,idx)=>{const isLast=idx===blks.length-1;const div=document.createElement('div');div.className='prog-block';div.innerHTML=`<div class="timeline-col"><div class="tl-dot dot-${b.type}"></div>${!isLast?`<div class="tl-line line-${b.type}"></div>`:''}</div><div class="prog-content"><div class="prog-card block-${b.type}"><div class="prog-type">${b.label}</div><div class="prog-name">${b.name}</div><div class="prog-meta"><span>⏱ <strong>${b.duration} dk</strong></span><span>Yokuş: ${b.hill}/5 ${'▲'.repeat(b.hill)}${'△'.repeat(5-b.hill)}</span><span style="color:var(--muted);font-size:.65rem">${cum>0?cum+'. dk':'Başlangıç'}</span></div></div></div>`;cum+=b.duration;wrap.appendChild(div);});}
+function previewCurrent(){activeProgram={name:document.getElementById('prog-name-input').value.trim()||'Antrenman',intervalCount,intervals:JSON.parse(JSON.stringify(intervals))};buildPreviewBlocks(activeProgram);showTab('preview');}
+function previewProgram(id){const p=savedPrograms.find(x=>x.id===id);if(!p)return;activeProgram=p;buildPreviewBlocks(p);showTab('preview');}
+function runProgram(id){const p=savedPrograms.find(x=>x.id===id);if(!p)return;activeProgram=p;buildPreviewBlocks(p);showTab('preview');}
+function startFromSetup(){activeProgram={name:document.getElementById('prog-name-input').value.trim()||'Antrenman',intervalCount,intervals:JSON.parse(JSON.stringify(intervals))};startTimer();}
+function startTimer(){if(!activeProgram)activeProgram={name:'Antrenman',intervalCount,intervals:JSON.parse(JSON.stringify(intervals))};blocks=buildBlocks(activeProgram);currentBlock=0;isPaused=false;clearInterval(timerIv);document.getElementById('timer-prog-name').textContent=activeProgram.name||'Antrenman';const totalMin=blocks.reduce((s,b)=>s+b.duration,0);document.getElementById('timer-total-label').textContent='Toplam: '+totalMin+' dakika';renderDots();showTab('timer');countdown321(()=>{secsLeft=blocks[0].duration*60;updateTimerUI();timerIv=setInterval(tick,1000);});}
+function countdown321(cb){const ov=document.getElementById('go-overlay'),nEl=document.getElementById('go-num');ov.style.display='flex';let n=3;nEl.textContent=n;const iv=setInterval(()=>{n--;nEl.style.animation='none';void nEl.offsetWidth;nEl.style.animation='popIn .4s ease';if(n===0){nEl.textContent='HAZIR!';clearInterval(iv);setTimeout(()=>{ov.style.display='none';cb();},750);}else nEl.textContent=n;},900);}
+function tick(){if(isPaused)return;secsLeft--;if(secsLeft<=0)nextBlock();else updateTimerUI();}
+function nextBlock(){currentBlock++;if(currentBlock>=blocks.length){finishTimer();return;}secsLeft=blocks[currentBlock].duration*60;renderDots();updateTimerUI();try{if(navigator.vibrate)navigator.vibrate([200,100,200]);}catch(e){}}
+function finishTimer(){clearInterval(timerIv);document.getElementById('done-sub').textContent='"'+(activeProgram.name||'Antrenman')+'" programını başarıyla tamamladın! 💪';showTab('done');}
+function togglePause(){isPaused=!isPaused;const btn=document.getElementById('pause-btn');btn.textContent=isPaused?'▶ Devam Et':'⏸ Duraklat';btn.className='ctrl-btn '+(isPaused?'ctrl-play':'ctrl-pause');}
+function confirmStop(){showModal('Antrenmanı Durdur','Antrenmanı durdurmak istediğine emin misin?',stopTimer);}
+function stopTimer(){clearInterval(timerIv);showTab('saved');}
+function restartTimer(){clearInterval(timerIv);startTimer();}
+function updateTimerUI(){const b=blocks[currentBlock];const totalSecs=b.duration*60;const mins=Math.floor(secsLeft/60),secs=secsLeft%60;document.getElementById('ring-time').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');document.getElementById('ring-sublabel').textContent=b.label;document.getElementById('ring-blockname').textContent=b.name;const colors={warm:'var(--warm-color)',interval:'var(--accent)',rest:'var(--rest-color)'};document.getElementById('ring-path').style.stroke=colors[b.type]||'var(--accent)';const frac=secsLeft/totalSecs;document.getElementById('ring-path').style.strokeDashoffset=CIRCUMFERENCE*(1-frac);document.getElementById('bib-icon').textContent=b.icon;document.getElementById('bib-type').textContent=b.label;document.getElementById('bib-name').textContent=b.name;document.getElementById('bib-hill').textContent='Yokuş ayarı: '+b.hill+'/5  '+'▲'.repeat(b.hill)+'△'.repeat(5-b.hill);document.getElementById('bib-progress').textContent=(currentBlock+1)+'/'+blocks.length;const nextB=blocks[currentBlock+1];if(nextB){document.getElementById('next-name').textContent=nextB.icon+' '+nextB.name+' ('+nextB.duration+' dk)';document.getElementById('next-bar').style.display='flex';}else document.getElementById('next-bar').style.display='none';}
+function renderDots(){const el=document.getElementById('progress-dots');const colors={warm:'#ffd166',interval:'#3fffa2',rest:'#4db8ff'};el.innerHTML=blocks.map((b,i)=>{let cls='pdot';if(i<currentBlock)cls+=' done';else if(i===currentBlock)cls+=' current';const col=colors[b.type]||'#3fffa2';const style=i<currentBlock?`background:${col};border-color:${col}`:i===currentBlock?`border-color:${col}`:'';return`<div class="${cls}" style="${style}" title="${b.name}"></div>`;}).join('');}
+loadStorage();renderIntervals();updateSummary();renderSavedList();updateBadge();
+</script>
+</body>
+</html>
